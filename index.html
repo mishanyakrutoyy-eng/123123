@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIVEN DEFENCE - Защита от DDoS атак</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e88e5;
+            --primary-light: #bbdefb;
+            --primary-dark: #0d47a1;
+            --accent: #2196f3;
+            --text: #263238;
+            --text-light: #78909c;
+            --background: #ffffff;
+            --card-bg: #f5f9ff;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+            --gradient: linear-gradient(135deg, #1e88e5 0%, #0d47a1 100%);
+            --shadow: 0 10px 30px rgba(14, 92, 185, 0.15);
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Login screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: transform 0.5s ease;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .login-logo {
+            margin-bottom: 30px;
+        }
+
+        .login-logo i {
+            font-size: 50px;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 20px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+        }
+
+        .login-logo h1 {
+            font-size: 28px;
+            color: var(--primary-dark);
+        }
+
+        .login-form {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid var(--primary-light);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.2);
+        }
+
+        .error-message {
+            color: var(--error);
+            margin-top: 10px;
+            display: none;
+        }
+
+        button {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            justify-content: center;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Header styles */
+        header {
+            background: var(--gradient);
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .logo:hover {
+            transform: scale(1.03);
+        }
+
+        .logo i {
+            font-size: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 50%;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 8px 15px;
+            border-radius: 30px;
+            position: relative;
+        }
+
+        nav a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        nav a:hover:after {
+            width: 70%;
+        }
+
+        /* Hero section */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23bbdefb" fill-opacity="0.2" d="M0,128L48,117.3C96,107,192,85,288,112C384,139,480,213,576,218.7C672,224,768,160,864,138.7C960,117,1056,139,1152,149.3C1248,160,1344,160,1392,160L1440,160L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"></path></svg>') no-repeat bottom, linear-gradient(180deg, var(--primary-light) 0%, rgba(187, 222, 251, 0.5) 100%);
+            background-size: 100% 50%, cover;
+            border-radius: 0 0 var(--radius) var(--radius);
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%231e88e5' fill-opacity='0.1' d='M0,128L48,117.3C96,107,192,85,288,112C384,139,480,213,576,218.7C672,224,768,160,864,138.7C960,117,1056,139,1152,149.3C1248,160,1344,160,1392,160L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") no-repeat bottom;
+            background-size: 100% 80%;
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero p {
+            font-size: 20px;
+            margin: 0 auto 40px;
+            color: var(--text);
+            animation: fadeInUp 1s ease;
+        }
+
+        /* Add site form */
+        .add-site-form {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 50px;
+            animation: fadeIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--primary-light);
+        }
+
+        .add-site-form:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient);
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 40px 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid var(--primary-light);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .loading-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(76, 175, 80, 0.05) 100%);
+            border-left: 5px solid var(--success);
+            border-radius: var(--radius);
+            margin: 40px 0;
+            animation: fadeIn 0.5s ease;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.1);
+        }
+
+        .success-message i {
+            color: var(--success);
+            font-size: 48px;
+            margin-bottom: 20px;
+            animation: scaleUp 0.5s ease;
+        }
+
+        /* Sites list */
+        .sites-section {
+            margin-bottom: 70px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .sites-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 25px;
+        }
+
+        .site-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            animation: slideUp 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--primary-light);
+        }
+
+        .site-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .site-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .site-url {
+            font-weight: 600;
+            color: var(--primary-dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .site-url:hover {
+            color: var(--primary);
+        }
+
+        .site-status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background-color: rgba(76, 175, 80, 0.15);
+            color: var(--success);
+        }
+
+        .status-inactive {
+            background-color: rgba(255, 152, 0, 0.15);
+            color: var(--warning);
+        }
+
+        .site-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .site-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .btn-details, .btn-delete {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-details {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .btn-details:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--error);
+        }
+
+        .btn-delete:hover {
+            background-color: var(--error);
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.5s ease;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--error);
+            transform: rotate(90deg);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--gradient);
+            color: white;
+            padding: 50px 0 30px;
+            text-align: center;
+            margin-top: 80px;
+            position: relative;
+        }
+
+        footer:before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%231e88e5" d="M0,128L48,117.3C96,107,192,85,288,112C384,139,480,213,576,218.7C672,224,768,160,864,138.7C960,117,1056,139,1152,149.3C1248,160,1344,160,1392,160L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from { 
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.8); }
+            to { transform: scale(1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .sites-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h2 {
+                font-size: 32px;
+            }
+            
+            .hero p {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .site-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .site-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .add-site-form {
+                padding: 25px;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+            
+            .login-container {
+                padding: 25px;
+            }
+        }
+
+        /* Particles background */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: rgba(30, 136, 229, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(15px); }
+            50% { transform: translateY(-35px) translateX(-15px); }
+            75% { transform: translateY(-15px) translateX(10px); }
+        }
+
+        /* Dashboard stats */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid var(--primary-light);
+        }
+
+        .stat-card i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .stat-card p {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* Real-time activity */
+        .activity-feed {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            border: 1px solid var(--primary-light);
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--primary-light);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-time {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Attack animation */
+        .attack-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--error);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.5s ease, fadeOut 0.5s ease 4.5s forwards;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        /* Last attack info */
+        .last-attack {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary);
+            display: none;
+        }
+
+        .last-attack h3 {
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Main content */
+        .main-content {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>BIVEN DEFENCE</h1>
+            </div>
+            <p>Для доступа к системе защиты введите код доступа</p>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="accessCode">Код доступа</label>
+                    <input type="password" id="accessCode" placeholder="Введите код доступа" required>
+                    <div class="error-message" id="loginError">Неверный код доступа. Попробуйте снова.</div>
+                </div>
+                <button type="button" id="loginButton"><i class="fas fa-lock"></i> Войти в систему</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content (hidden until login) -->
+    <div class="main-content" id="mainContent">
+        <header>
+            <div class="container header-content">
+                <div class="logo" id="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h1>BIVEN DEFENCE</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active"><i class="fas fa-home"></i> Главная</a></li>
+                        <li><a href="#"><i class="fas fa-list"></i> Сайты</a></li>
+                        <li><a href="#"><i class="fas fa-chart-bar"></i> Статистика</a></li>
+                        <li><a href="#"><i class="fas fa-cog"></i> Настройки</a></li>
+                        <li><a href="#" id="logoutButton"><i class="fas fa-sign-out-alt"></i> Выйти</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="hero">
+                <div class="hero-content">
+                    <h2>Защитите ваш сайт от DDoS атак</h2>
+                    <p>BIVEN DEFENCE предоставляет передовые технологии защиты от всех видов DDoS атак. Просто добавьте ваш сайт в нашу систему и наслаждайтесь безопасностью.</p>
+                </div>
+            </section>
+
+            <!-- Dashboard Stats -->
+            <div class="dashboard-stats" id="dashboardStats">
+                <div class="stat-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3 id="total-sites">0</h3>
+                    <p>Защищенных сайтов</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-bolt"></i>
+                    <h3 id="total-attacks">0</h3>
+                    <p>Атак заблокировано</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3 id="success-rate">100%</h3>
+                    <p>Эффективность</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <h3 id="uptime">100%</h3>
+                    <p>Аптайм сервиса</p>
+                </div>
+            </div>
+
+            <!-- Last Attack Info -->
+            <div class="last-attack" id="lastAttackInfo">
+                <h3><i class="fas fa-history"></i> Последняя активность атак</h3>
+                <p id="last-attack-info">Атак еще не было зафиксировано</p>
+            </div>
+
+            <!-- Real-time Activity -->
+            <div class="activity-feed" id="activityFeed">
+                <h3 class="section-title"><i class="fas fa-history"></i> Активность в реальном времени</h3>
+                <div id="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>Система защиты активирована и работает в штатном режиме</p>
+                            <span class="activity-time">Только что</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="add-site-form">
+                <h3 class="section-title"><i class="fas fa-plus-circle"></i> Добавить сайт для защиты</h3>
+                <form id="siteForm">
+                    <div class="form-group">
+                        <label for="siteUrl">URL вашего сайта</label>
+                        <input type="url" id="siteUrl" placeholder="https://example.com" required>
+                    </div>
+                    <button type="submit"><i class="fas fa-shield-alt"></i> Активировать защиту</button>
+                </form>
+            </section>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Устанавливаем защиту на ваш сайт. Это займет несколько секунд...</p>
+                <div class="loading-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i>
+                <h3>Защита успешно установлена!</h3>
+                <p>Ваш сайт теперь защищен от DDoS атак с помощью BIVEN DEFENCE.</p>
+            </div>
+
+            <section class="sites-section">
+                <h3 class="section-title"><i class="fas fa-list"></i> Защищенные сайты</h3>
+                <div class="sites-list" id="sitesList">
+                    <!-- Sites will be added dynamically -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Modal for site details -->
+        <div class="modal" id="detailsModal">
+            <div class="modal-content">
+                <span class="close-modal" id="closeModal">&times;</span>
+                <h3>Детали защиты сайта</h3>
+                <div id="modalContent">
+                    <!-- Modal content will be added dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container footer-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h2>BIVEN DEFENCE</h2>
+                </div>
+                <p>Мощная защита от DDoS атак для вашего сайта</p>
+                <div class="footer-links">
+                    <a href="#">О нас</a>
+                    <a href="#">Контакты</a>
+                    <a href="#">Политика конфиденциальности</a>
+                    <a href="#">Условия использования</a>
+                </div>
+                <p>© 2025 BIVEN DEFENCE. Все права защищены.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create particles background
+            function createParticles() {
+                const particlesContainer = document.getElementById('particles');
+                const particleCount = 20;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    
+                    // Random properties
+                    const size = Math.random() * 15 + 5;
+                    const posX = Math.random() * 100;
+                    const posY = Math.random() * 100;
+                    const delay = Math.random() * 15;
+                    const duration = Math.random() * 10 + 15;
+                    const opacity = Math.random() * 0.4 + 0.1;
+                    
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.left = `${posX}%`;
+                    particle.style.top = `${posY}%`;
+                    particle.style.animationDelay = `${delay}s`;
+                    particle.style.animationDuration = `${duration}s`;
+                    particle.style.opacity = opacity;
+                    
+                    particlesContainer.appendChild(particle);
+                }
+            }
+            
+            createParticles();
+
+            // Login functionality
+            const loginScreen = document.getElementById('loginScreen');
+            const mainContent = document.getElementById('mainContent');
+            const accessCodeInput = document.getElementById('accessCode');
+            const loginButton = document.getElementById('loginButton');
+            const loginError = document.getElementById('loginError');
+            const logoutButton = document.getElementById('logoutButton');
+            const dashboardStats = document.getElementById('dashboardStats');
+            const activityFeed = document.getElementById('activityFeed');
+            const lastAttackInfo = document.getElementById('lastAttackInfo');
+            const logo = document.getElementById('logo');
+            
+            // Check if already logged in
+            if (localStorage.getItem('bivenDefenceLoggedIn') === 'true') {
+                loginScreen.style.display = 'none';
+                mainContent.style.display = 'block';
+                dashboardStats.style.display = 'grid';
+                activityFeed.style.display = 'block';
+                lastAttackInfo.style.display = 'block';
+            }
+            
+            // Login button event
+            loginButton.addEventListener('click', function() {
+                const accessCode = accessCodeInput.value.trim();
+                
+                if (accessCode === 'biven0911') {
+                    // Correct code
+                    localStorage.setItem('bivenDefenceLoggedIn', 'true');
+                    loginScreen.style.transform = 'translateY(-100%)';
+                    setTimeout(() => {
+                        loginScreen.style.display = 'none';
+                        mainContent.style.display = 'block';
+                        dashboardStats.style.display = 'grid';
+                        activityFeed.style.display = 'block';
+                        lastAttackInfo.style.display = 'block';
+                    }, 500);
+                } else {
+                    // Incorrect code
+                    loginError.style.display = 'block';
+                    accessCodeInput.style.borderColor = 'var(--error)';
+                    setTimeout(() => {
+                        loginError.style.display = 'none';
+                        accessCodeInput.style.borderColor = '';
+                    }, 3000);
+                }
+            });
+            
+            // Allow login on Enter key
+            accessCodeInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loginButton.click();
+                }
+            });
+            
+            // Logout functionality
+            logoutButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('bivenDefenceLoggedIn');
+                mainContent.style.display = 'none';
+                loginScreen.style.display = 'flex';
+                loginScreen.style.transform = 'translateY(0)';
+                accessCodeInput.value = '';
+            });
+
+            // Logo click to show stats
+            logo.addEventListener('click', function() {
+                dashboardStats.style.display = dashboardStats.style.display === 'grid' ? 'none' : 'grid';
+                activityFeed.style.display = activityFeed.style.display === 'block' ? 'none' : 'block';
+                lastAttackInfo.style.display = lastAttackInfo.style.display === 'block' ? 'none' : 'block';
+            });
+
+            // Initialize sites from localStorage or use sample data
+            let sites = JSON.parse(localStorage.getItem('bivenDefenceSites')) || [];
+            let activityLog = JSON.parse(localStorage.getItem('bivenDefenceActivity')) || [
+                { message: "Система защиты активирована и работает в штатном режиме", time: "Только что" }
+            ];
+            
+            let lastAttackTime = null;
+            
+            // Update dashboard stats
+            function updateDashboardStats() {
+                const totalSites = sites.length;
+                const totalAttacks = sites.reduce((sum, site) => sum + site.attacksBlocked, 0);
+                const successRate = totalAttacks > 0 ? Math.round((totalAttacks / (totalAttacks + sites.reduce((sum, site) => sum + site.attacksTotal, 0))) * 100) : 100;
+                
+                document.getElementById('total-sites').textContent = totalSites;
+                document.getElementById('total-attacks').textContent = totalAttacks.toLocaleString();
+                document.getElementById('success-rate').textContent = `${successRate}%`;
+                
+                // Update last attack info
+                if (lastAttackTime) {
+                    const now = new Date();
+                    const diffMs = now - lastAttackTime;
+                    const diffMins = Math.floor(diffMs / 60000);
+                    const diffHours = Math.floor(diffMs / 3600000);
+                    
+                    let timeText;
+                    if (diffMins < 1) {
+                        timeText = "менее минуты назад";
+                    } else if (diffMins < 60) {
+                        timeText = `${diffMins} ${declOfNum(diffMins, ['минуту', 'минуты', 'минут'])} назад`;
+                    } else {
+                        timeText = `${diffHours} ${declOfNum(diffHours, ['час', 'часа', 'часов'])} назад`;
+                    }
+                    
+                    document.getElementById('last-attack-info').textContent = `Последняя атака была ${timeText}. Все атаки успешно заблокированы.`;
+                }
+            }
+            
+            // Helper function for Russian plural forms
+            function declOfNum(n, text_forms) {  
+                n = Math.abs(n) % 100; 
+                var n1 = n % 10;
+                if (n > 10 && n < 20) { return text_forms[2]; }
+                if (n1 > 1 && n1 < 5) { return text_forms[1]; }
+                if (n1 == 1) { return text_forms[0]; }
+                return text_forms[2];
+            }
+            
+            // Update activity log
+            function updateActivityLog() {
+                const activityList = document.getElementById('activity-list');
+                activityList.innerHTML = '';
+                
+                // Show latest 7 activities
+                activityLog.slice(-7).forEach(activity => {
+                    const activityItem = document.createElement('div');
+                    activityItem.className = 'activity-item';
+                    activityItem.innerHTML = `
+                        <div class="activity-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>${activity.message}</p>
+                            <span class="activity-time">${activity.time}</span>
+                        </div>
+                    `;
+                    activityList.appendChild(activityItem);
+                });
+                
+                // Auto scroll to bottom
+                activityList.scrollTop = activityList.scrollHeight;
+                
+                // Save to localStorage
+                localStorage.setItem('bivenDefenceActivity', JSON.stringify(activityLog));
+            }
+            
+            // Add new activity
+            function addActivity(message) {
+                const now = new Date();
+                const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                
+                activityLog.push({
+                    message: message,
+                    time: time
+                });
+                
+                // Keep only last 50 activities
+                if (activityLog.length > 50) {
+                    activityLog = activityLog.slice(-50);
+                }
+                
+                updateActivityLog();
+            }
+            
+            // Show attack notification
+            function showAttackNotification(siteUrl, attackCount) {
+                const notification = document.createElement('div');
+                notification.className = 'attack-notification';
+                notification.innerHTML = `
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <strong>Атака заблокирована!</strong>
+                        <p>На сайте ${siteUrl} заблокировано ${attackCount} атак</p>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Remove notification after animation
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 5000);
+            }
+            
+            // Generate random attacks for sites (much less frequently)
+            function simulateAttacks() {
+                // Only proceed if there are active sites
+                const activeSites = sites.filter(site => site.status === 'active');
+                if (activeSites.length === 0) return;
+                
+                // 25% chance of attack occurring (instead of 100%)
+                if (Math.random() > 0.25) return;
+                
+                // Select a random site
+                const randomSite = activeSites[Math.floor(Math.random() * activeSites.length)];
+                
+                // Random number of attacks (1-3 instead of 0-5)
+                const newAttacks = Math.floor(Math.random() * 3) + 1;
+                
+                if (newAttacks > 0) {
+                    randomSite.attacksTotal += newAttacks;
+                    randomSite.attacksBlocked += newAttacks;
+                    randomSite.lastAttack = 'только что';
+                    lastAttackTime = new Date();
+                    
+                    addActivity(`Заблокировано ${newAttacks} атак на сайте ${randomSite.url}`);
+                    showAttackNotification(randomSite.url, newAttacks);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('bivenDefenceSites', JSON.stringify(sites));
+                
+                // Update UI
+                renderSitesList();
+                updateDashboardStats();
+            }
+            
+            // Start attack simulation with longer interval (60-120 seconds)
+            setInterval(simulateAttacks, 60000); // Check every 60 seconds
+
+            const sitesList = document.getElementById('sitesList');
+            const siteForm = document.getElementById('siteForm');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            const detailsModal = document.getElementById('detailsModal');
+            const closeModal = document.getElementById('closeModal');
+            const modalContent = document.getElementById('modalContent');
+
+            // Render sites list
+            function renderSitesList() {
+                sitesList.innerHTML = '';
+                
+                if (sites.length === 0) {
+                    sitesList.innerHTML = `
+                        <div class="no-sites" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                            <i class="fas fa-inbox" style="font-size: 60px; color: var(--primary-light); margin-bottom: 20px;"></i>
+                            <h3 style="color: var(--text-light);">Нет добавленных сайтов</h3>
+                            <p>Добавьте ваш первый сайт для защиты от DDoS атак</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                sites.forEach(site => {
+                    const siteCard = document.createElement('div');
+                    siteCard.className = 'site-card';
+                    siteCard.innerHTML = `
+                        <div class="site-header">
+                            <a href="${site.url}" class="site-url" target="_blank">${site.url}</a>
+                            <span class="site-status status-${site.status}">${site.status === 'active' ? 'Активный' : 'Неактивный'}</span>
+                        </div>
+                        <p>Заблокировано атак: <strong>${site.attacksBlocked.toLocaleString()}</strong></p>
+                        <div class="site-stats">
+                            <div class="stat">
+                                <div class="stat-value">${site.attacksTotal.toLocaleString()}</div>
+                                <div class="stat-label">Всего атак</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${site.uptime}</div>
+                                <div class="stat-label">Аптайм</div>
+                            </div>
+                        </div>
+                        <div class="site-actions">
+                            <button class="btn-details" data-id="${site.id}"><i class="fas fa-info-circle"></i> Подробнее</button>
+                            <button class="btn-delete" data-id="${site.id}"><i class="fas fa-trash"></i> Удалить</button>
+                        </div>
+                    `;
+                    sitesList.appendChild(siteCard);
+                });
+
+                // Add event listeners to buttons
+                document.querySelectorAll('.btn-details').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const siteId = this.getAttribute('data-id');
+                        showSiteDetails(siteId);
+                    });
+                });
+
+                document.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const siteId = this.getAttribute('data-id');
+                        deleteSite(siteId);
+                    });
+                });
+                
+                // Update dashboard
+                updateDashboardStats();
+            }
+
+            // Show site details in modal
+            function showSiteDetails(siteId) {
+                const site = sites.find(s => s.id == siteId);
+                if (site) {
+                    modalContent.innerHTML = `
+                        <p><strong>URL:</strong> ${site.url}</p>
+                        <p><strong>Статус:</strong> <span class="site-status status-${site.status}">${site.status === 'active' ? 'Активный' : 'Неактивный'}</span></p>
+                        <p><strong>Заблокировано атак:</strong> ${site.attacksBlocked.toLocaleString()}</p>
+                        <p><strong>Всего атак:</strong> ${site.attacksTotal.toLocaleString()}</p>
+                        <p><strong>Последняя атака:</strong> ${site.lastAttack}</p>
+                        <p><strong>Аптайм:</strong> ${site.uptime}</p>
+                        <p><strong>Дата добавления:</strong> ${site.addedDate}</p>
+                        <div class="progress-bar" style="height: 20px; background: #f0f0f0; border-radius: 10px; margin: 15px 0; overflow: hidden;">
+                            <div style="height: 100%; width: ${site.uptime}; background: var(--gradient); border-radius: 10px;"></div>
+                        </div>
+                        <h4 style="margin-top: 20px;">Последние действия</h4>
+                        <ul>
+                            <li>Защита активирована: ${site.addedDate}</li>
+                            <li>Последняя атака: ${site.lastAttack}</li>
+                            <li>Заблокировано атак: ${site.attacksBlocked.toLocaleString()}</li>
+                        </ul>
+                    `;
+                    detailsModal.style.display = 'flex';
+                }
+            }
+
+            // Delete site
+            function deleteSite(siteId) {
+                if (confirm('Вы уверены, что хотите удалить этот сайт из системы защиты?')) {
+                    const index = sites.findIndex(s => s.id == siteId);
+                    if (index !== -1) {
+                        const siteUrl = sites[index].url;
+                        sites.splice(index, 1);
+                        
+                        // Save to localStorage
+                        localStorage.setItem('bivenDefenceSites', JSON.stringify(sites));
+                        
+                        // Add activity
+                        addActivity(`Сайт ${siteUrl} удален из системы защиты`);
+                        
+                        renderSitesList();
+                    }
+                }
+            }
+
+            // Form submission
+            siteForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const siteUrl = document.getElementById('siteUrl').value;
+                
+                // Validate URL
+                if (!isValidUrl(siteUrl)) {
+                    alert('Пожалуйста, введите корректный URL сайта (например, https://example.com)');
+                    return;
+                }
+                
+                // Check if site already exists
+                if (sites.some(site => site.url === siteUrl)) {
+                    alert('Этот сайт уже добавлен в систему защиты');
+                    return;
+                }
+                
+                // Show loading animation
+                loading.style.display = 'block';
+                successMessage.style.display = 'none';
+                
+                // Simulate 5 seconds loading
+                setTimeout(function() {
+                    // Hide loading, show success
+                    loading.style.display = 'none';
+                    successMessage.style.display = 'block';
+                    
+                    // Add new site to the list
+                    const newSite = {
+                        id: Date.now(),
+                        url: siteUrl,
+                        status: 'active',
+                        attacksBlocked: 0,
+                        attacksTotal: 0,
+                        lastAttack: 'никогда',
+                        uptime: '100%',
+                        addedDate: new Date().toLocaleDateString('ru-RU')
+                    };
+                    sites.unshift(newSite);
+                    
+                    // Save to localStorage
+                    localStorage.setItem('bivenDefenceSites', JSON.stringify(sites));
+                    
+                    // Add activity
+                    addActivity(`Добавлен новый сайт для защиты: ${siteUrl}`);
+                    
+                    renderSitesList();
+                    
+                    // Reset form
+                    siteForm.reset();
+                    
+                    // Hide success message after 5 seconds
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                    }, 5000);
+                }, 5000);
+            });
+            
+            // Validate URL
+            function isValidUrl(string) {
+                try {
+                    new URL(string);
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            // Close modal
+            closeModal.addEventListener('click', function() {
+                detailsModal.style.display = 'none';
+            });
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === detailsModal) {
+                    detailsModal.style.display = 'none';
+                }
+            });
+
+            // Initial render (only if logged in)
+            if (localStorage.getItem('bivenDefenceLoggedIn') === 'true') {
+                renderSitesList();
+                updateActivityLog();
+                updateDashboardStats();
+                
+                // Simulate initial attacks for existing sites (with delay)
+                setTimeout(simulateAttacks, 10000);
+            }
+        });
+    </script>
+</body>
+</html>
